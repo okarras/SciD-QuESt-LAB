@@ -1922,3 +1922,223 @@ input:focus-visible {
   margin-top: 1.5rem;
   line-height: 1.5;
 }
+
+/* ── AI prompt ──────────────────────────────────────────────────────────────── */
+.ai-prompt-section {
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0%, rgba(236, 97, 96, 0.09), transparent 62%),
+    #ffffff;
+}
+
+.ai-prompt {
+  position: relative;
+  max-width: 760px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow-card), var(--shadow-glow);
+  overflow: hidden;
+}
+
+.ai-prompt::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--clr-primary), #f59e9e 55%, var(--clr-accent));
+}
+
+.ai-prompt__chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.1rem 0.8rem;
+  border-bottom: 1px solid var(--clr-border);
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+}
+
+.ai-prompt__dots {
+  display: inline-flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.ai-prompt__dots i {
+  display: block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 999px;
+  background: var(--clr-border-2);
+}
+
+.ai-prompt__dots i:nth-child(1) { background: #f87171; }
+.ai-prompt__dots i:nth-child(2) { background: #fbbf24; }
+.ai-prompt__dots i:nth-child(3) { background: #34d399; }
+
+.ai-prompt__filename {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--clr-text-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-prompt__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  padding: 0.4rem 0.85rem;
+  border: none;
+  border-radius: var(--r-md);
+  background: var(--clr-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--t-fast), transform var(--t-fast);
+}
+
+.ai-prompt__copy:hover {
+  background: var(--clr-primary-d);
+}
+
+.ai-prompt__copy.is-copied {
+  background: var(--clr-success);
+}
+
+.ai-prompt__lead {
+  margin: 1.35rem 1.5rem 1.15rem;
+  font-size: 0.98rem;
+  line-height: 1.65;
+  color: var(--clr-text);
+  font-weight: 500;
+}
+
+.ai-prompt__steps {
+  list-style: none;
+  margin: 0 1.15rem 0.5rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ai-prompt__step {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.85rem;
+  align-items: start;
+  padding: 0.85rem 0.95rem;
+  border: 1px solid var(--clr-border);
+  border-radius: var(--r-lg);
+  background: var(--clr-bg-2);
+}
+
+.ai-prompt__step-num {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  margin-top: 0.05rem;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: var(--clr-primary-d);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.ai-prompt__step-title {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--clr-text);
+  line-height: 1.4;
+}
+
+.ai-prompt__step-detail {
+  margin: 0.3rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--clr-text-2);
+}
+
+.ai-prompt__cmd {
+  margin: 0.65rem 0 0;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--r-sm);
+  background: #1e293b;
+  color: #e2e8f0;
+  overflow-x: auto;
+}
+
+.ai-prompt__cmd code {
+  background: none;
+  color: inherit;
+  padding: 0;
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.ai-prompt__note {
+  margin: 1rem 1.5rem 1.4rem;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--clr-text-3);
+}
+
+.ai-prompt__tools {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+
+.ai-prompt__tools li {
+  padding: 0.28rem 0.75rem;
+  border: 1px solid var(--clr-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--clr-text-3);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+@media (max-width: 640px) {
+  .ai-prompt__chrome {
+    flex-wrap: wrap;
+  }
+
+  .ai-prompt__filename {
+    order: 3;
+    flex-basis: 100%;
+    padding-left: 1.35rem;
+  }
+
+  .ai-prompt__copy {
+    margin-left: auto;
+  }
+
+  .ai-prompt__lead,
+  .ai-prompt__note {
+    margin-left: 1.1rem;
+    margin-right: 1.1rem;
+  }
+
+  .ai-prompt__steps {
+    margin-left: 0.85rem;
+    margin-right: 0.85rem;
+  }
+}

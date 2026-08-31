@@ -4,6 +4,7 @@ import Header from './components/Header';
 import HeroBanner from './components/HeroBanner';
 import FeaturesGrid from './components/FeaturesGrid';
 import HowItWorks from './components/HowItWorks';
+import AiPrompt from './components/AiPrompt';
 import CodeExamples from './components/CodeExamples';
 import LiveDemo from './components/LiveDemo';
 import ApiReference from './components/ApiReference';
@@ -47,6 +48,7 @@ export default function App() {
         <HeroBanner onTryDemo={navigateToDemo} />
         <FeaturesGrid />
         <HowItWorks />
+        <AiPrompt />
         <CodeExamples />
         <ApiReference />
       </main>
