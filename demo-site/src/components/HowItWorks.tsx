@@ -95,8 +95,8 @@ export default function HowItWorks() {
               {COMPARISON_ROWS.map((row) => (
                 <tr key={row.aspect}>
                   <th scope="row">{row.aspect}</th>
-                  <td>{row.manual}</td>
-                  <td>{row.scidquest}</td>
+                  <td data-label="Manual">{row.manual}</td>
+                  <td data-label="SciD-QuESt">{row.scidquest}</td>
                 </tr>
               ))}
             </tbody>

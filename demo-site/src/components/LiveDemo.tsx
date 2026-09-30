@@ -283,40 +283,20 @@ export default function LiveDemo({ onBack }: LiveDemoProps) {
             <Header onTryDemo={() => {}} />
 
             <div className="demo-toolbar">
-              <button
-                onClick={onBack}
-                style={{
-                  background: '#ffffff',
-                  color: '#475569',
-                  border: '1px solid #cbd5e1',
-                  padding: '6px 12px',
-                  borderRadius: '6px',
-                  fontSize: '0.78rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
-              >
+              <button type="button" className="demo-toolbar__btn" onClick={onBack}>
                 ← Back to Home
               </button>
 
-              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+              <div className="demo-toolbar__actions">
                 {!OPENROUTER_API_KEY && (
-                  <span style={{ fontSize: '0.78rem', color: '#dc2626', fontWeight: 600 }}>
+                  <span className="demo-toolbar__warning">
                     Missing OPENROUTER_API_KEY in .env
                   </span>
                 )}
                 <button
+                  type="button"
+                  className={`demo-toolbar__btn demo-toolbar__btn--model${showConfig ? ' is-active' : ''}`}
                   onClick={() => setShowConfig(!showConfig)}
-                  style={{
-                    background: showConfig ? '#fee2e2' : '#ffffff',
-                    color: showConfig ? '#EC6160' : '#475569',
-                    border: '1px solid #cbd5e1',
-                    padding: '6px 12px',
-                    borderRadius: '6px',
-                    fontSize: '0.78rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
                 >
                   ⚙️ Model: {selectedModelName}
                 </button>
@@ -325,19 +305,12 @@ export default function LiveDemo({ onBack }: LiveDemoProps) {
 
             {showConfig && (
               <div className="demo-config">
-                <div style={{ minWidth: '240px', maxWidth: '360px' }}>
+                <div className="demo-config__field">
                   <label className="demo-config__label" style={{ color: '#475569' }}>OpenRouter Model</label>
                   <select
+                    className="demo-config__select"
                     value={selectedModel}
                     onChange={(e) => setSelectedModel(e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '6px 12px',
-                      border: '1px solid #cbd5e1',
-                      borderRadius: '6px',
-                      fontSize: '0.85rem',
-                      background: '#ffffff'
-                    }}
                   >
                     {AVAILABLE_MODELS.map((m) => (
                       <option key={m.id} value={m.id}>

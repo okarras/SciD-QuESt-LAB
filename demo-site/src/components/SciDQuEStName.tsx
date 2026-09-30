@@ -1,4 +1,4 @@
-import { useCallback, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 
 const SEGMENTS = [
   {
@@ -64,6 +64,20 @@ export default function SciDQuEStName({
   className = '',
 }: SciDQuEStNameProps) {
   const [activeId, setActiveId] = useState<SegmentId | null>(null);
+  const [canHover, setCanHover] = useState(true);
+
+  useEffect(() => {
+    const hoverQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const narrowQuery = window.matchMedia('(max-width: 900px)');
+    const update = () => setCanHover(hoverQuery.matches && !narrowQuery.matches);
+    update();
+    hoverQuery.addEventListener('change', update);
+    narrowQuery.addEventListener('change', update);
+    return () => {
+      hoverQuery.removeEventListener('change', update);
+      narrowQuery.removeEventListener('change', update);
+    };
+  }, []);
 
   const activeSegment = SEGMENTS.find((segment) => segment.id === activeId) ?? null;
 
@@ -134,7 +148,9 @@ export default function SciDQuEStName({
                 <span className="scidquest-name__hint-context"> — {activeSegment.context}</span>
               </>
             ) : (
-              'Hover over the acronym to explore its meaning.'
+              canHover
+                ? 'Hover over the acronym to explore its meaning.'
+                : 'Tap each part of the name to explore its meaning.'
             )}
           </p>
 

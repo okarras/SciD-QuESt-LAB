@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import SiteLogo from './SiteLogo';
 
 interface HeaderProps {
@@ -5,34 +6,70 @@ interface HeaderProps {
 }
 
 export default function Header({ onTryDemo }: HeaderProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 901px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+
+    desktop.addEventListener('change', closeOnDesktop);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      desktop.removeEventListener('change', closeOnDesktop);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
+
   return (
-    <header className="site-header">
+    <header className={`site-header${menuOpen ? ' site-header--menu-open' : ''}`}>
       <div className="header-inner">
-        <a href="#" className="logo">
+        <a href="#" className="logo" onClick={closeMenu}>
           <SiteLogo variant="header" />
         </a>
-        <nav className="header-nav">
+        <button
+          type="button"
+          className="header-menu-btn"
+          aria-expanded={menuOpen}
+          aria-controls="site-nav"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span className="header-menu-btn__bars" />
+          <span className="visually-hidden">{menuOpen ? 'Close menu' : 'Open menu'}</span>
+        </button>
+        <nav id="site-nav" className={`header-nav${menuOpen ? ' is-open' : ''}`} onClick={closeMenu}>
           <a href="#features" className="header-link">
-            <span>Features</span>
+            Features
           </a>
           <a href="#how-it-works" className="header-link">
-            <span>Architecture</span>
+            Architecture
           </a>
           <a href="#ai-prompt" className="header-link">
-            ✨ <span>AI Prompt</span>
+            ✨ AI Prompt
           </a>
           <a href="#code" className="header-link">
-            <span>Quick Start</span>
+            Quick Start
           </a>
-          <button
-            onClick={onTryDemo}
-            className="header-link"
-            style={{ background: 'none', border: 'none', font: 'inherit', cursor: 'pointer' }}
-          >
-            <span>Demo</span>
+          <button type="button" onClick={onTryDemo} className="header-link">
+            Demo
           </button>
           <a href="#api" className="header-link">
-            <span>API</span>
+            API
           </a>
           <a
             href="https://www.npmjs.com/package/@orkg/scidquest"
@@ -40,7 +77,7 @@ export default function Header({ onTryDemo }: HeaderProps) {
             rel="noreferrer"
             className="header-link header-link--npm"
           >
-            📦 <span>npm</span>
+            📦 npm
           </a>
           <a
             href="https://gitlab.com/TIBHannover/orkg/scidquest"
@@ -48,7 +85,7 @@ export default function Header({ onTryDemo }: HeaderProps) {
             rel="noreferrer"
             className="header-link"
           >
-            🦊 <span>GitLab</span>
+            🦊 GitLab
           </a>
         </nav>
       </div>
