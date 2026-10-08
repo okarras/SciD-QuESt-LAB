@@ -1,3 +1,4 @@
+
 /* ═══════════════════════════════════════════════════════════════════════════
    SciD-QuESt Demo — Design System & Styles
    Font: Inter (UI) + JetBrains Mono (code)
@@ -2078,6 +2079,29 @@ input:focus-visible {
   border-top: 1px solid var(--clr-border);
 }
 
+.bench-detail__section > * + * {
+  margin-top: 1.25rem;
+}
+
+.bench-detail__section > .api-detail__section-label {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--clr-text);
+}
+
+.bench-detail__section > .api-detail__section-label + * {
+  margin-top: 1.25rem;
+}
+
+.bench-detail__section > .bench-detail__bar-group + .bench-detail__bar-group {
+  margin-top: 0;
+}
+
+.bench-detail__table {
+  margin-bottom: 1.5rem;
+}
+
 .bench-detail__pull {
   font-size: 1.25rem;
   font-weight: 600;
@@ -2136,6 +2160,13 @@ input:focus-visible {
   justify-content: center;
   color: var(--clr-border-2);
   font-size: 1.1rem;
+}
+
+.bench-detail__composition {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
 }
 
 .bench-detail__bar-group { margin-bottom: 1.1rem; }
@@ -2247,11 +2278,14 @@ input:focus-visible {
 }
 
 .bench-detail__pass-list li::before {
-  content: '✓';
+  content: '';
   position: absolute;
-  left: 0;
-  color: var(--clr-success);
-  font-weight: 700;
+  left: 0.2rem;
+  top: calc(0.65rem + 0.7rem - 3.5px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--clr-primary);
 }
 
 .bench-detail__caveat-list li::before {

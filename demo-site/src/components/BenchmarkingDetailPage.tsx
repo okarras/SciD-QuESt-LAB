@@ -84,7 +84,7 @@ export default function BenchmarkingDetailPage({ onBack }: BenchmarkingDetailPag
         <div className="bench-detail__section">
           <p className="api-detail__section-label">02 — Three approaches (same task, different context)</p>
 
-          <div className="comparison-table-wrap">
+          <div className="comparison-table-wrap bench-detail__table">
             <table className="comparison-table">
               <thead>
                 <tr>
@@ -204,7 +204,7 @@ export default function BenchmarkingDetailPage({ onBack }: BenchmarkingDetailPag
             structural context helps most, and the one place it doesn't:
           </p>
 
-          <div className="comparison-table-wrap">
+          <div className="comparison-table-wrap bench-detail__table">
             <table className="comparison-table">
               <thead>
                 <tr>
