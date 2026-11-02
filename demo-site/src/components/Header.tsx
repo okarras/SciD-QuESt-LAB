@@ -9,7 +9,7 @@ export default function Header({ onTryDemo }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 901px)');
+    const desktop = window.matchMedia('(min-width: 1201px)');
     const closeOnDesktop = () => {
       if (desktop.matches) setMenuOpen(false);
     };
@@ -68,8 +68,14 @@ export default function Header({ onTryDemo }: HeaderProps) {
           <button type="button" onClick={onTryDemo} className="header-link">
             Demo
           </button>
+          <a href="#benchmark" className="header-link header-link--benchmark">
+            📊 Benchmark
+          </a>
           <a href="#api" className="header-link">
             API
+          </a>
+          <a href="#contact" className="header-link">
+            Contact
           </a>
           <a
             href="https://www.npmjs.com/package/@orkg/scidquest"

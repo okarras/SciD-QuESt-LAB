@@ -41,6 +41,7 @@ export default function Footer() {
           >
             🧭 EmpiRE-Compass
           </a>
+          <a href="#contact">✉️ Contact</a>
         </nav>
       </div>
       <p className="footer-copy">
