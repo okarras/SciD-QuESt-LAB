@@ -254,6 +254,23 @@ export function addUploadedRun(data: BenchmarkData, fileName: string, json: RawR
   return { ...data, runs, papers: collectPapers(runs) };
 }
 
+/** Batch runs answer every question of a paper in a single LLM call. */
+export function isBatchRun(run: LoadedRun): boolean {
+  const cfg = (run.files[0]?.configuration ?? {}) as Record<string, unknown>;
+  return cfg.evaluationType === 'batch' || cfg.evaluationMode === 'single-call-per-paper';
+}
+
+/**
+ * The record that carries the LLM call's usage/system prompt. In batch mode
+ * the published files keep these only on the first question of each paper.
+ */
+export function callRecord(run: LoadedRun, rec: QRecord): QRecord {
+  if (rec.raw.llmInteraction?.totalTokens || !isBatchRun(run)) return rec;
+  const paper = run.papers.find((p) => p.paperId === rec.paperId);
+  const first = paper?.questions?.find((q) => q.llmInteraction?.totalTokens);
+  return first ? (run.records.get(`${rec.paperId}::${first.questionId}`) ?? rec) : rec;
+}
+
 /* ── Run log reconstruction ─────────────────────────────────────────────── */
 
 export type LogLevel = 'header' | 'info' | 'step' | 'success' | 'error' | 'muted';

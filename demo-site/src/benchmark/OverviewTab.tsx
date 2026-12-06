@@ -261,26 +261,26 @@ export default function OverviewTab({ data, settings, navigate, runs }: Props) {
         <div className="bm-insights-grid">
           <div className="bm-insight-card">
             <span className="bm-insight-card__icon">🎯</span>
-            <h4>Top-3 Suggestion Recovery</h4>
+            <h4>Top-3 suggestions recover most errors</h4>
             <p>
-              While Top-1 (S1) accuracy ranges from ~60% to 77%, providing 3 suggestions pushes overall accuracy beyond
-              93–97%. In an interactive UI, users almost always find the correct answer in the suggested cards.
+              Under strict scoring, rank-1 (S1) accuracy is 61–65% across 751 papers, but the correct answer is in the top
+              3 for 87–93% of questions. In the UI, users almost always find it among the suggestion cards.
             </p>
           </div>
           <div className="bm-insight-card">
-            <span className="bm-insight-card__icon">✨</span>
-            <h4>Sibling Context Acceleration</h4>
+            <span className="bm-insight-card__icon">📦</span>
+            <h4>One call per paper</h4>
             <p>
-              Supplying the ground-truth answers of previously answered sibling questions helps the model maintain
-              internal consistency across methods, tools, and research questions without hallucinations.
+              Each paper is answered in a single batch call (whole paper + all questions). For flagship models this
+              matches per-question accuracy at 3–6× lower cost. See <a href="#benchmark/findings">Findings</a>.
             </p>
           </div>
           <div className="bm-insight-card">
             <span className="bm-insight-card__icon">📑</span>
-            <h4>Direct PDF Evidence Citation</h4>
+            <h4>Evidence for every suggestion</h4>
             <p>
-              Every suggestion includes exact page numbers and verbatim text excerpts from the PDF chunking step,
-              enabling 1-click in-situ PDF highlighting for scientific review.
+              Suggestions cite page numbers and verbatim excerpts so the UI can highlight them in the PDF. Rank-1
+              coverage was 94.8%. After a prompt fix, every rank carries evidence.
             </p>
           </div>
         </div>

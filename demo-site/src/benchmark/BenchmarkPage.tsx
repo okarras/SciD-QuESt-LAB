@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { addUploadedRun, loadBenchmark } from './data';
+import { addUploadedRun, isBatchRun, loadBenchmark } from './data';
 import { fmtNum } from './scoring';
 import { TABS, useBenchRoute } from './route';
 import { RunChip } from './ui';
@@ -11,6 +11,7 @@ import QuestionsTab from './QuestionsTab';
 import PapersTab from './PapersTab';
 import LogsTab from './LogsTab';
 import MethodologyTab from './MethodologyTab';
+import FindingsTab from './FindingsTab';
 import './benchmark.css';
 
 interface Props {
@@ -22,10 +23,10 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
   const [data, setData] = useState<BenchmarkData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [preset, setPreset] = useState<string>('lenient');
+  const [preset, setPreset] = useState<string>('strict');
   const [settings, setSettings] = useState<ScoreSettings>({
-    bert: 0.5,
-    f1: 0.5,
+    bert: 0.7,
+    f1: 0.75,
     applyExclusions: true,
     commonOnly: true,
     runIds: [],
@@ -39,14 +40,14 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
       .then((d) => {
         if (!alive) return;
         setData(d);
-        const lenient = d.manifest.thresholds?.find((t) => t.id === 'lenient') ?? d.manifest.thresholds?.[0];
+        const initial = d.manifest.thresholds?.find((t) => t.id === 'strict') ?? d.manifest.thresholds?.[0];
         setSettings((s) => ({
           ...s,
           runIds: d.runs.map((r) => r.config.id),
-          bert: lenient?.bert ?? s.bert,
-          f1: lenient?.f1 ?? s.f1,
+          bert: initial?.bert ?? s.bert,
+          f1: initial?.f1 ?? s.f1,
         }));
-        if (lenient) setPreset(lenient.id);
+        if (initial) setPreset(initial.id);
       })
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : String(e)));
     return () => {
@@ -61,9 +62,11 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
     let tokens = 0;
     let failures = 0;
     for (const run of data.runs) {
+      const batch = isBatchRun(run);
+      if (batch) calls += run.papers.length;
       for (const rec of run.records.values()) {
         if (rec.inheritedFrom) continue;
-        calls++;
+        if (!batch) calls++;
         tokens += rec.raw.llmInteraction?.totalTokens ?? 0;
         if (!rec.raw.success) failures++;
       }
@@ -120,7 +123,7 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
         <section className="bm-hero" aria-labelledby="bm-title">
           <div className="hero-banner__grid" aria-hidden="true" />
           <div className="bm-hero__inner">
-            <p className="bm-hero__eyebrow">Open evaluation · Empirical Research Practice template</p>
+            <p className="bm-hero__eyebrow">Open evaluation · Empirical Research Practice template · Strict scoring</p>
             <h1 id="bm-title" className="bm-hero__title">
               {data?.manifest.title ?? 'SciD-QuESt Benchmark'}
             </h1>
@@ -228,6 +231,7 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
           {tabProps && (
             <div key={route.tab} className="bm-fade">
               {route.tab === 'overview' && <OverviewTab {...tabProps} />}
+              {route.tab === 'findings' && <FindingsTab />}
               {route.tab === 'questions' && <QuestionsTab {...tabProps} />}
               {route.tab === 'papers' && <PapersTab {...tabProps} />}
               {route.tab === 'logs' && <LogsTab {...tabProps} />}

@@ -35,20 +35,20 @@ export default function MethodologyTab(_props?: Props) {
 
           <div className="bm-pipeline-step">
             <span className="bm-step-number">02</span>
-            <h4>Semantic Chunking</h4>
+            <h4>PDF Extraction</h4>
             <p>
-              PDFs are split into pages and ranked using sentence-transformers (<code>all-MiniLM-L6-v2</code>) based on
-              semantic similarity to the question prompt, keeping the top 4,000 characters.
+              PDFs are converted to page-tagged text (<code>[PAGE n]</code> markers) with the same extractor the frontend
+              uses. In per-question mode, pages are instead ranked by semantic similarity to each question.
             </p>
-            <code>backend/src/semanticChunker.ts</code>
+            <code>evaluation/src/pdf-content-extractor.ts</code>
           </div>
 
           <div className="bm-pipeline-step">
             <span className="bm-step-number">03</span>
             <h4>Prompt & Suggestions</h4>
             <p>
-              The EXACT frontend prompt assembler constructs the prompt (system prompt + PDF metadata + sibling context +
-              content chunks). The model generates 3 ranked suggestions with page citations.
+              <strong>Batch mode</strong> (published runs): the whole paper and all questions go into one call per paper.
+              For every question the model returns 3 ranked suggestions with page numbers and verbatim evidence.
             </p>
             <code>evaluation/src/evaluation-runner.ts</code>
           </div>
@@ -123,19 +123,22 @@ export default function MethodologyTab(_props?: Props) {
       {/* ── Context & Exclusions ── */}
       <section className="bm-section">
         <div className="bm-two-col">
-          <Card title="Sibling Context Experiment (--with-context)">
+          <Card title="Batch vs Per-Question Evaluation">
             <p>
-              In real user questionnaires, researchers fill answers sequentially. To evaluate how contextual dependencies
-              impact LLM quality, the benchmark includes a <strong>+Context</strong> condition:
+              Two ways to query the model were compared (details in <a href="#benchmark/findings">Findings</a>):
             </p>
             <ul className="bm-bullet-list">
               <li>
-                Ground-truth answers from preceding sibling questions in the same section are formatted into a{' '}
-                <code>SIBLING QUESTIONS (Already Answered)</code> prompt block.
+                <strong>Batch</strong> (<code>single-call-per-paper</code>): whole paper + all questions in one call. Used
+                for the published 751-paper runs. Same accuracy as per-question for flagship models, at 3–6× lower cost.
               </li>
               <li>
-                For questions without sibling dependencies (e.g. initial question of a section), the baseline prompt is
-                identical, isolating the exact context contribution.
+                <strong>Per-question:</strong> one call per question, with semantic chunks or the full paper. Better for
+                small models (+6–15 S1 points), which struggle with the batch load.
+              </li>
+              <li>
+                <strong>Strict</strong> thresholds (BERTScore ≥ 0.7, F1 ≥ 0.75) are the reported default. Only questions
+                every model answered are compared (success-only, common questions).
               </li>
             </ul>
           </Card>
@@ -177,8 +180,12 @@ node dist/index.js --limit 10 --model openai/gpt-4o-mini --dataset ../dataset
 
 # 3. Post-process scores with BERTScore & Sentence-BERT
 python3 rescore-all.py results-*.json
-python3 standalone-fair-rescore.py
-python3 compare.py`}</code>
+python3 compare.py --preset flagship
+
+# 4. Slim a rescored file for publishing on this site
+python3 demo-site/scripts/slim_results.py \
+  results-gpt56luna-full751-rescored.json \
+  demo-site/public/benchmarks/full751/results-gpt56luna-full751.json`}</code>
           </pre>
         </Card>
       </section>

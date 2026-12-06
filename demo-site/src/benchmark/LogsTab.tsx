@@ -1,7 +1,9 @@
 import { useMemo, useState } from 'react';
-import type { BenchmarkData, LoadedRun, ScoreSettings } from './types';
+import type { BenchmarkData, LoadedRun, QRecord, ScoreSettings } from './types';
+
+const MAX_LOG_LINES = 3000;
 import type { BenchRoute, BenchTab } from './route';
-import { parsePlainLog, reconstructRunLog, type LogLine } from './data';
+import { callRecord, isBatchRun, parsePlainLog, reconstructRunLog, type LogLine } from './data';
 import { fmtMs, fmtNum } from './scoring';
 import { Card, CopyButton, Empty, Stat } from './ui';
 
@@ -137,7 +139,7 @@ export default function LogsTab({ data, route, navigate, runs }: Props) {
           </div>
 
           {currentRecord ? (
-            <InteractionDetail record={currentRecord} />
+            <InteractionDetail key={currentRecord.key} record={currentRecord} run={currentRun} questionCount={questionsForPaper.length} />
           ) : (
             <Empty title="No interaction recorded for this combination" />
           )}
@@ -191,11 +193,16 @@ export default function LogsTab({ data, route, navigate, runs }: Props) {
               </span>
             </div>
             <pre className="bm-terminal-body">
-              {filteredLines.map((line, i) => (
+              {filteredLines.slice(0, MAX_LOG_LINES).map((line, i) => (
                 <div key={i} className={`bm-log-line is-${line.level}`}>
                   {line.text}
                 </div>
               ))}
+              {filteredLines.length > MAX_LOG_LINES && (
+                <div className="bm-log-line is-muted">
+                  … {(filteredLines.length - MAX_LOG_LINES).toLocaleString()} more lines. Use the filter above to narrow down.
+                </div>
+              )}
             </pre>
           </div>
         </div>
@@ -204,10 +211,22 @@ export default function LogsTab({ data, route, navigate, runs }: Props) {
   );
 }
 
-function InteractionDetail({ record }: { record: any }) {
-  const [activeTab, setActiveTab] = useState<'user' | 'system' | 'raw' | 'parsed'>('user');
-  const interaction = record.raw.llmInteraction || {};
+function InteractionDetail({ record, run, questionCount }: { record: QRecord; run: LoadedRun; questionCount: number }) {
+  const call = callRecord(run, record);
+  const batch = isBatchRun(run);
+  const interaction = { ...(call.raw.llmInteraction || {}), ...(record.raw.llmInteraction || {}) };
+  if (!interaction.systemPrompt) interaction.systemPrompt = call.raw.llmInteraction?.systemPrompt;
+  if (!interaction.totalTokens) {
+    interaction.promptTokens = call.raw.llmInteraction?.promptTokens;
+    interaction.responseTokens = call.raw.llmInteraction?.responseTokens;
+    interaction.totalTokens = call.raw.llmInteraction?.totalTokens;
+  }
+  const promptsPublished = Boolean(interaction.userPrompt || interaction.rawResponse);
+  const [activeTab, setActiveTab] = useState<'user' | 'system' | 'raw' | 'parsed'>(promptsPublished ? 'user' : 'parsed');
   const meta = record.raw.metadata || {};
+  const notPublished = `Prompts and raw responses are not included in the published results, because ${
+    batch ? 'in batch mode the prompt contains the full extracted paper text' : 'prompts contain extracted paper text'
+  }${meta.promptLength ? ` (${meta.promptLength.toLocaleString()} characters for this call)` : ''}.`;
 
   return (
     <div className="bm-interaction-detail">
@@ -229,6 +248,13 @@ function InteractionDetail({ record }: { record: any }) {
           }
         />
       </div>
+
+      {batch && (
+        <p className="bm-data-note">
+          <strong>Batch mode:</strong> one LLM call answered all {questionCount} questions for this paper. The token
+          counts and latency apply to that whole call. {!promptsPublished && notPublished}
+        </p>
+      )}
 
       {record.raw.error && (
         <div className="bm-alert bm-alert--error">
@@ -277,7 +303,7 @@ function InteractionDetail({ record }: { record: any }) {
                 <CopyButton text={interaction.userPrompt || ''} />
               </div>
               <pre className="bm-code-block">
-                <code>{interaction.userPrompt || 'No user prompt recorded'}</code>
+                <code>{interaction.userPrompt || notPublished}</code>
               </pre>
             </div>
           )}
@@ -301,7 +327,7 @@ function InteractionDetail({ record }: { record: any }) {
                 <CopyButton text={interaction.rawResponse || ''} />
               </div>
               <pre className="bm-code-block">
-                <code>{interaction.rawResponse || 'No raw response recorded'}</code>
+                <code>{interaction.rawResponse || notPublished}</code>
               </pre>
             </div>
           )}

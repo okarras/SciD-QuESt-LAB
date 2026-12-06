@@ -17,6 +17,17 @@ export default function PapersTab({ data, settings, route, navigate, runs }: Pro
   const papersList = useMemo(() => {
     return Array.from(data.papers.values());
   }, [data.papers]);
+  const [paperQuery, setPaperQuery] = useState('');
+  const visiblePapers = useMemo(() => {
+    const q = paperQuery.trim().toLowerCase();
+    if (!q) return papersList;
+    return papersList.filter((p) => p.paperId.toLowerCase().includes(q) || p.title.toLowerCase().includes(q));
+  }, [papersList, paperQuery]);
+  const failedPaperIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const r of runs) for (const p of r.papers) if (p.error) ids.add(p.paperId);
+    return ids;
+  }, [runs]);
 
   // Selected paper ID (synced with route or default to first paper)
   const selectedPaperId = route.params.paper || papersList[0]?.paperId;
@@ -84,13 +95,22 @@ export default function PapersTab({ data, settings, route, navigate, runs }: Pro
       {/* ── Sidebar Paper Picker ── */}
       <aside className="bm-papers-sidebar">
         <div className="bm-papers-sidebar__head">
-          <span className="bm-sidebar-title">Evaluated Papers ({papersList.length})</span>
+          <span className="bm-sidebar-title">
+            Evaluated Papers ({visiblePapers.length === papersList.length ? papersList.length : `${visiblePapers.length} of ${papersList.length}`})
+          </span>
+          <input
+            type="search"
+            className="bm-papers-search"
+            placeholder="Search title or ID…"
+            aria-label="Search papers"
+            value={paperQuery}
+            onChange={(e) => setPaperQuery(e.target.value)}
+          />
         </div>
         <div className="bm-papers-nav">
-          {papersList.map((p) => {
+          {visiblePapers.map((p) => {
             const isSelected = p.paperId === selectedPaperId;
-            // Check if any run failed this paper
-            const hasError = runs.some((r) => r.papers.find((rp) => rp.paperId === p.paperId)?.error);
+            const hasError = failedPaperIds.has(p.paperId);
 
             return (
               <button

@@ -1,7 +1,7 @@
 {
   "title": "SciD-QuESt AI Suggestion Benchmark",
-  "description": "How well do LLMs answer the Empirical Research Practice questionnaire for real papers? Each question is answered with 3 ranked suggestions that are scored against ORKG ground truth.",
-  "sample": true,
+  "description": "How well do LLMs answer the Empirical Research Practice questionnaire for real papers? 751 papers from the ORKG, about 8,300 questions per model. Each question gets 3 ranked suggestions, scored against ORKG ground truth.",
+  "sample": false,
   "template": "template.json",
   "dataset": {
     "source": "ORKG – Empirical Research Practice template (R186708)",
@@ -10,86 +10,39 @@
   },
   "runs": [
     {
-      "id": "gpt35",
-      "label": "GPT-3.5",
-      "model": "openai/gpt-3.5-turbo",
-      "withContext": false,
-      "color": "#94a3b8",
-      "description": "Baseline run with the legacy GPT-3.5 Turbo model.",
-      "files": [
-        "sample/results-gpt35-final.json"
-      ]
-    },
-    {
-      "id": "gpt4omini",
-      "label": "GPT-4o-mini",
-      "model": "openai/gpt-4o-mini",
+      "id": "gpt56luna",
+      "label": "GPT-5.6-Luna",
+      "model": "GPT-5.6-Luna",
       "withContext": false,
       "color": "#2563eb",
-      "description": "GPT-4o-mini, each question answered in isolation.",
-      "files": [
-        "sample/results-gpt4omini-final.json"
-      ]
+      "description": "Batch mode: whole paper + all questions in one call per paper. Joint-best S1 in the 10-model benchmark and the cheapest model tested.",
+      "files": ["full751/results-gpt56luna-full751.json"]
     },
     {
-      "id": "gpt4omini-ctx",
-      "label": "GPT-4o-mini + Ctx",
-      "model": "openai/gpt-4o-mini",
-      "withContext": true,
-      "color": "#EC6160",
-      "description": "GPT-4o-mini with ground-truth answers of sibling questions injected as context (--with-context).",
-      "files": [
-        "sample/results-gpt4o-context-final.json"
-      ],
-      "inheritQuestionsFrom": {
-        "run": "gpt4omini",
-        "questions": [
-          "answer_highlighted",
-          "data_type",
-          "descriptive_stats_used",
-          "inferential_stats_used",
-          "method_type",
-          "ml_used",
-          "other_analysis_used",
-          "rq_text",
-          "threats_reported",
-          "answer_hidden"
-        ],
-        "reason": "No sibling context exists for these questions, so the prompt is identical to the GPT-4o-mini run; reusing its answers isolates the effect of context."
-      }
+      "id": "gemini38flash",
+      "label": "Gemini-3.8-Flash",
+      "model": "Gemini-3.8-Flash",
+      "withContext": false,
+      "color": "#16a34a",
+      "description": "Batch mode: whole paper + all questions in one call per paper. Best Any-of-3 coverage on the full dataset.",
+      "files": ["full751/results-gemini38flash-full751.json"]
+    },
+    {
+      "id": "glm52",
+      "label": "GLM-5.2",
+      "model": "GLM-5.2",
+      "withContext": false,
+      "color": "#d97706",
+      "description": "Batch mode: whole paper + all questions in one call per paper. Weaker retrieval (lower Any-of-3) and the most unanswered questions.",
+      "files": ["full751/results-glm52-full751.json"]
     }
   ],
   "thresholds": [
-    {
-      "id": "lenient",
-      "label": "Lenient",
-      "bert": 0.5,
-      "f1": 0.5
-    },
-    {
-      "id": "strict",
-      "label": "Strict",
-      "bert": 0.7,
-      "f1": 0.75
-    }
+    { "id": "strict", "label": "Strict", "bert": 0.7, "f1": 0.75 },
+    { "id": "lenient", "label": "Lenient", "bert": 0.5, "f1": 0.5 }
   ],
-  "excludedQuestions": [
-    "data_urls",
-    "answer_highlighted",
-    "descriptive_stats_used",
-    "inferential_stats_used",
-    "ml_used"
-  ],
+  "excludedQuestions": ["data_urls", "answer_highlighted", "descriptive_stats_used", "inferential_stats_used", "ml_used"],
   "excludedPairs": [],
-  "sentinelValues": [
-    "no question",
-    "no questions",
-    "no type",
-    "no types",
-    "no method",
-    "no methods",
-    "no collection",
-    "no analysis"
-  ],
+  "sentinelValues": ["no question", "no questions", "no type", "no types", "no method", "no methods", "no collection", "no analysis"],
   "manualOverrides": []
 }

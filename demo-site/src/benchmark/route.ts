@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 
-export type BenchTab = 'overview' | 'questions' | 'papers' | 'logs' | 'method';
+export type BenchTab = 'overview' | 'findings' | 'questions' | 'papers' | 'logs' | 'method';
 
 export const TABS: { id: BenchTab; label: string; icon: string }[] = [
   { id: 'overview', label: 'Overview', icon: '◎' },
+  { id: 'findings', label: 'Findings', icon: '★' },
   { id: 'questions', label: 'Questions', icon: '?' },
   { id: 'papers', label: 'Papers & Answers', icon: '▤' },
   { id: 'logs', label: 'LLM Logs', icon: '›_' },
