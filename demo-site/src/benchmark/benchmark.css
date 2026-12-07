@@ -1225,18 +1225,16 @@
 
 .bm-evidence-block {
   margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.25rem;
 }
 
-.bm-evidence-quote {
-  font-size: 0.8rem;
-  font-style: italic;
+.bm-evidence-label {
+  font-size: 0.75rem;
   color: var(--clr-text-2);
-  background: #ffffff;
-  border-left: 3px solid var(--clr-accent-l);
-  padding: 0.45rem 0.65rem;
-  margin: 0.35rem 0 0;
-  border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  line-height: 1.45;
+  margin-right: 0.2rem;
 }
 
 .bm-page-badge {

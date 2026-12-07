@@ -1,0 +1,7 @@
+
+# local credentials
+.env
+
+# raw evaluation outputs: contain full LLM interactions incl. copyrighted paper text - never commit
+*-rescored*.json
+*rescored-results*.zip

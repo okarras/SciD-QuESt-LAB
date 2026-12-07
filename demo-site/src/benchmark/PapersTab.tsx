@@ -360,12 +360,10 @@ function QuestionAnswerCard({
                 {/* Evidence citations */}
                 {s1?.evidence && s1.evidence.length > 0 && (
                   <div className="bm-evidence-block">
-                    {s1.evidence.map((ev, i) => (
-                      <blockquote key={i} className="bm-evidence-quote">
-                        <span className="bm-page-badge">Page {ev.pageNumber ?? '?'}</span>
-                        “{ev.excerpt}”
-                      </blockquote>
-                    ))}
+                    <span className="bm-evidence-label">Evidence:</span>{' '}
+{s1.evidence.map((ev, i) => (
+<span key={i} className="bm-page-badge">Page {ev.pageNumber ?? '?'}</span>
+))}
                   </div>
                 )}
               </div>
@@ -391,12 +389,10 @@ function QuestionAnswerCard({
                         <div className="bm-sug-text">{displayValue(s.text)}</div>
                         {s.evidence && s.evidence.length > 0 && (
                           <div className="bm-evidence-block">
-                            {s.evidence.map((ev, i) => (
-                              <blockquote key={i} className="bm-evidence-quote">
-                                <span className="bm-page-badge">Page {ev.pageNumber ?? '?'}</span>
-                                “{ev.excerpt}”
-                              </blockquote>
-                            ))}
+                            <span className="bm-evidence-label">Evidence:</span>{' '}
+{s.evidence.map((ev, i) => (
+<span key={i} className="bm-page-badge">Page {ev.pageNumber ?? '?'}</span>
+))}
                           </div>
                         )}
                       </div>
