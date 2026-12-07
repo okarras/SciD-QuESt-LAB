@@ -1,9 +1,9 @@
 /**
  * Findings — the experiments behind the published runs (from EVALUATION_SUMMARY.md).
  *
- * These numbers come from separate experiment runs (25-paper samples, small
- * models, prompt variants) that are not loaded into the explorer, so they are
- * kept here as static tables. All use strict scoring (BERTScore ≥ 0.7,
+ * These numbers come from the experiment runs (25-paper samples, small models,
+ * prompt variants). The runs themselves can be explored via the experiment
+ * selector; the summary tables are kept static here. All use strict scoring (BERTScore ≥ 0.7,
  * F1 ≥ 0.75), success-only, with the manifest's exclusions applied.
  */
 import type { ReactNode } from 'react';
@@ -372,7 +372,7 @@ export default function FindingsTab() {
           <ul className="bm-bullet-list">
             <li>The full dataset was run in batch mode only. The batch vs per-question findings rest on the 25-paper sample.</li>
             <li>There are no full-dataset runs for the small models.</li>
-            <li>A Nemotron-3-Ultra full run is incomplete (507 of 751 papers) and is excluded.</li>
+            <li>The Nemotron-3-Ultra full run is incomplete (242 papers timed out, answers for 453 of 751) and is excluded from these numbers. It is in the explorer, switched off by default.</li>
             <li>
               The published result files leave out the assembled prompts and raw model responses. In batch mode the
               prompt contains the full extracted paper text.

@@ -1,6 +1,6 @@
 {
   "title": "SciD-QuESt AI Suggestion Benchmark",
-  "description": "How well do LLMs answer the Empirical Research Practice questionnaire for real papers? 751 papers from the ORKG, about 8,300 questions per model. Each question gets 3 ranked suggestions, scored against ORKG ground truth.",
+  "description": "How well do LLMs answer the Empirical Research Practice questionnaire for real papers? 751 papers from the ORKG, about 8,300 questions per model, plus 25-paper experiments comparing 10 models, batch vs per-question prompting and small models. Each question gets 3 ranked suggestions, scored against ORKG ground truth.",
   "sample": false,
   "template": "template.json",
   "dataset": {
@@ -16,7 +16,9 @@
       "withContext": false,
       "color": "#2563eb",
       "description": "Batch mode: whole paper + all questions in one call per paper. Joint-best S1 in the 10-model benchmark and the cheapest model tested.",
-      "files": ["full751/results-gpt56luna-full751.json"]
+      "files": [
+        "full751/results-gpt56luna-full751.json"
+      ]
     },
     {
       "id": "gemini38flash",
@@ -25,7 +27,9 @@
       "withContext": false,
       "color": "#16a34a",
       "description": "Batch mode: whole paper + all questions in one call per paper. Best Any-of-3 coverage on the full dataset.",
-      "files": ["full751/results-gemini38flash-full751.json"]
+      "files": [
+        "full751/results-gemini38flash-full751.json"
+      ]
     },
     {
       "id": "glm52",
@@ -34,15 +38,482 @@
       "withContext": false,
       "color": "#d97706",
       "description": "Batch mode: whole paper + all questions in one call per paper. Weaker retrieval (lower Any-of-3) and the most unanswered questions.",
-      "files": ["full751/results-glm52-full751.json"]
+      "files": [
+        "full751/results-glm52-full751.json"
+      ]
+    },
+    {
+      "id": "nemotron3ultra",
+      "label": "Nemotron-3-Ultra",
+      "model": "Nemotron-3-Ultra",
+      "withContext": false,
+      "color": "#7c3aed",
+      "description": "Batch mode. Incomplete run: 242 papers timed out, so it has answers for 453 of 751 papers. Off by default; with \"Common only\" on, switching it on restricts every model to those papers.",
+      "files": [
+        "full751/results-nemotron3ultra-full751.json"
+      ],
+      "defaultOff": true
     }
   ],
   "thresholds": [
-    { "id": "strict", "label": "Strict", "bert": 0.7, "f1": 0.75 },
-    { "id": "lenient", "label": "Lenient", "bert": 0.5, "f1": 0.5 }
+    {
+      "id": "strict",
+      "label": "Strict",
+      "bert": 0.7,
+      "f1": 0.75
+    },
+    {
+      "id": "lenient",
+      "label": "Lenient",
+      "bert": 0.5,
+      "f1": 0.5
+    }
   ],
-  "excludedQuestions": ["data_urls", "answer_highlighted", "descriptive_stats_used", "inferential_stats_used", "ml_used"],
+  "excludedQuestions": [
+    "data_urls",
+    "answer_highlighted",
+    "descriptive_stats_used",
+    "inferential_stats_used",
+    "ml_used"
+  ],
   "excludedPairs": [],
-  "sentinelValues": ["no question", "no questions", "no type", "no types", "no method", "no methods", "no collection", "no analysis"],
-  "manualOverrides": []
+  "sentinelValues": [
+    "no question",
+    "no questions",
+    "no type",
+    "no types",
+    "no method",
+    "no methods",
+    "no collection",
+    "no analysis"
+  ],
+  "manualOverrides": [],
+  "experiments": [
+    {
+      "id": "full751",
+      "label": "Full dataset",
+      "meta": "751 papers · 4 models",
+      "description": "All 751 papers, batch mode (one call per paper), four models.",
+      "runs": [
+        {
+          "id": "gpt56luna",
+          "label": "GPT-5.6-Luna",
+          "model": "GPT-5.6-Luna",
+          "withContext": false,
+          "color": "#2563eb",
+          "description": "Batch mode: whole paper + all questions in one call per paper. Joint-best S1 in the 10-model benchmark and the cheapest model tested.",
+          "files": [
+            "full751/results-gpt56luna-full751.json"
+          ]
+        },
+        {
+          "id": "gemini38flash",
+          "label": "Gemini-3.8-Flash",
+          "model": "Gemini-3.8-Flash",
+          "withContext": false,
+          "color": "#16a34a",
+          "description": "Batch mode: whole paper + all questions in one call per paper. Best Any-of-3 coverage on the full dataset.",
+          "files": [
+            "full751/results-gemini38flash-full751.json"
+          ]
+        },
+        {
+          "id": "glm52",
+          "label": "GLM-5.2",
+          "model": "GLM-5.2",
+          "withContext": false,
+          "color": "#d97706",
+          "description": "Batch mode: whole paper + all questions in one call per paper. Weaker retrieval (lower Any-of-3) and the most unanswered questions.",
+          "files": [
+            "full751/results-glm52-full751.json"
+          ]
+        },
+        {
+          "id": "nemotron3ultra",
+          "label": "Nemotron-3-Ultra",
+          "model": "Nemotron-3-Ultra",
+          "withContext": false,
+          "color": "#7c3aed",
+          "description": "Batch mode. Incomplete run: 242 papers timed out, so it has answers for 453 of 751 papers. Off by default; with \"Common only\" on, switching it on restricts every model to those papers.",
+          "files": [
+            "full751/results-nemotron3ultra-full751.json"
+          ],
+          "defaultOff": true
+        }
+      ]
+    },
+    {
+      "id": "ten-model",
+      "label": "10-model comparison",
+      "meta": "25 papers · 10 models",
+      "description": "Model selection: ten models in batch mode on the same 25 papers.",
+      "runs": [
+        {
+          "id": "gemini31pro",
+          "label": "Gemini-3.1-Pro",
+          "model": "Gemini-3.1-Pro",
+          "withContext": false,
+          "color": "#65a30d",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-gemini31pro.json"
+          ]
+        },
+        {
+          "id": "gpt56luna",
+          "label": "GPT-5.6-Luna",
+          "model": "GPT-5.6-Luna",
+          "withContext": false,
+          "color": "#2563eb",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-gpt56luna.json"
+          ]
+        },
+        {
+          "id": "sonnet5",
+          "label": "Claude-Sonnet-5",
+          "model": "Claude-Sonnet-5",
+          "withContext": false,
+          "color": "#ca8a04",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-sonnet5.json"
+          ]
+        },
+        {
+          "id": "gemini38flash",
+          "label": "Gemini-3.8-Flash",
+          "model": "Gemini-3.8-Flash",
+          "withContext": false,
+          "color": "#16a34a",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-gemini38flash.json"
+          ]
+        },
+        {
+          "id": "opus5",
+          "label": "Claude-Opus-5",
+          "model": "Claude-Opus-5",
+          "withContext": false,
+          "color": "#9333ea",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-opus5.json"
+          ]
+        },
+        {
+          "id": "glm52",
+          "label": "GLM-5.2",
+          "model": "GLM-5.2",
+          "withContext": false,
+          "color": "#d97706",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-glm52.json"
+          ]
+        },
+        {
+          "id": "fable51",
+          "label": "Claude-Fable-5.1",
+          "model": "Claude-Fable-5.1",
+          "withContext": false,
+          "color": "#db2777",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-fable51.json"
+          ]
+        },
+        {
+          "id": "kimik3",
+          "label": "Kimi-K3",
+          "model": "Kimi-K3",
+          "withContext": false,
+          "color": "#EC6160",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-kimik3.json"
+          ]
+        },
+        {
+          "id": "astra",
+          "label": "GPT-6-Astra",
+          "model": "GPT-6-Astra",
+          "withContext": false,
+          "color": "#0891b2",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-astra.json"
+          ]
+        },
+        {
+          "id": "deepseekv4pro",
+          "label": "DeepSeek-V4-Pro",
+          "model": "DeepSeek-V4-Pro",
+          "withContext": false,
+          "color": "#64748b",
+          "description": "Batch mode: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-deepseekv4pro.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "strategy",
+      "label": "Batch vs per-question",
+      "meta": "25 papers · 3 models × 3 modes",
+      "description": "Flagship models: one call per paper (batch) vs one call per question, with retrieved chunks or with the full paper. Same 25 papers as the 10-model comparison.",
+      "runs": [
+        {
+          "id": "gpt56luna-batch",
+          "label": "GPT-5.6-Luna · batch",
+          "model": "GPT-5.6-Luna",
+          "withContext": false,
+          "color": "#1e3a8a",
+          "description": "Batch: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-gpt56luna.json"
+          ]
+        },
+        {
+          "id": "gpt56luna-perq-chunks",
+          "label": "GPT-5.6-Luna · per-Q chunks",
+          "model": "GPT-5.6-Luna",
+          "withContext": true,
+          "color": "#2563eb",
+          "description": "Per-question: one call per question with the semantic chunks retrieved for it.",
+          "files": [
+            "strategy/results-gpt56luna-perq-chunks.json"
+          ]
+        },
+        {
+          "id": "gpt56luna-perq-full",
+          "label": "GPT-5.6-Luna · per-Q full",
+          "model": "GPT-5.6-Luna",
+          "withContext": true,
+          "color": "#93c5fd",
+          "description": "Per-question: one call per question with the full paper text.",
+          "files": [
+            "strategy/results-gpt56luna-perq-full.json"
+          ]
+        },
+        {
+          "id": "gemini38flash-batch",
+          "label": "Gemini-3.8-Flash · batch",
+          "model": "Gemini-3.8-Flash",
+          "withContext": false,
+          "color": "#14532d",
+          "description": "Batch: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-gemini38flash.json"
+          ]
+        },
+        {
+          "id": "gemini38flash-perq-chunks",
+          "label": "Gemini-3.8-Flash · per-Q chunks",
+          "model": "Gemini-3.8-Flash",
+          "withContext": true,
+          "color": "#16a34a",
+          "description": "Per-question: one call per question with the semantic chunks retrieved for it.",
+          "files": [
+            "strategy/results-gemini38flash-perq-chunks.json"
+          ]
+        },
+        {
+          "id": "gemini38flash-perq-full",
+          "label": "Gemini-3.8-Flash · per-Q full",
+          "model": "Gemini-3.8-Flash",
+          "withContext": true,
+          "color": "#86efac",
+          "description": "Per-question: one call per question with the full paper text.",
+          "files": [
+            "strategy/results-gemini38flash-perq-full.json"
+          ]
+        },
+        {
+          "id": "glm52-batch",
+          "label": "GLM-5.2 · batch",
+          "model": "GLM-5.2",
+          "withContext": false,
+          "color": "#78350f",
+          "description": "Batch: whole paper + all questions in one call per paper.",
+          "files": [
+            "ten-model/results-glm52.json"
+          ]
+        },
+        {
+          "id": "glm52-perq-chunks",
+          "label": "GLM-5.2 · per-Q chunks",
+          "model": "GLM-5.2",
+          "withContext": true,
+          "color": "#d97706",
+          "description": "Per-question: one call per question with the semantic chunks retrieved for it.",
+          "files": [
+            "strategy/results-glm52-perq-chunks.json"
+          ]
+        },
+        {
+          "id": "glm52-perq-full",
+          "label": "GLM-5.2 · per-Q full",
+          "model": "GLM-5.2",
+          "withContext": true,
+          "color": "#fcd34d",
+          "description": "Per-question: one call per question with the full paper text.",
+          "files": [
+            "strategy/results-glm52-perq-full.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "small-models",
+      "label": "Small models",
+      "meta": "25 papers · 3 models × 3 modes",
+      "description": "Smaller/older models under the same three strategies. Here per-question clearly beats batch for the two smallest models.",
+      "runs": [
+        {
+          "id": "gpt4omini-batch",
+          "label": "GPT-4o-mini · batch",
+          "model": "GPT-4o-mini",
+          "withContext": false,
+          "color": "#1e3a8a",
+          "description": "Batch: whole paper + all questions in one call per paper.",
+          "files": [
+            "small-models/results-gpt4omini-batch.json"
+          ]
+        },
+        {
+          "id": "gpt4omini-perq-chunks",
+          "label": "GPT-4o-mini · per-Q chunks",
+          "model": "GPT-4o-mini",
+          "withContext": true,
+          "color": "#2563eb",
+          "description": "Per-question: one call per question with the semantic chunks retrieved for it.",
+          "files": [
+            "small-models/results-gpt4omini-perq-chunks.json"
+          ]
+        },
+        {
+          "id": "gpt4omini-perq-full",
+          "label": "GPT-4o-mini · per-Q full",
+          "model": "GPT-4o-mini",
+          "withContext": true,
+          "color": "#93c5fd",
+          "description": "Per-question: one call per question with the full paper text.",
+          "files": [
+            "small-models/results-gpt4omini-perq-full.json"
+          ]
+        },
+        {
+          "id": "qwen257b-batch",
+          "label": "Qwen-2.5-7B · batch",
+          "model": "Qwen-2.5-7B",
+          "withContext": false,
+          "color": "#14532d",
+          "description": "Batch: whole paper + all questions in one call per paper.",
+          "files": [
+            "small-models/results-qwen257b-batch.json"
+          ]
+        },
+        {
+          "id": "qwen257b-perq-chunks",
+          "label": "Qwen-2.5-7B · per-Q chunks",
+          "model": "Qwen-2.5-7B",
+          "withContext": true,
+          "color": "#16a34a",
+          "description": "Per-question: one call per question with the semantic chunks retrieved for it.",
+          "files": [
+            "small-models/results-qwen257b-perq-chunks.json"
+          ]
+        },
+        {
+          "id": "qwen257b-perq-full",
+          "label": "Qwen-2.5-7B · per-Q full",
+          "model": "Qwen-2.5-7B",
+          "withContext": true,
+          "color": "#86efac",
+          "description": "Per-question: one call per question with the full paper text.",
+          "files": [
+            "small-models/results-qwen257b-perq-full.json"
+          ]
+        },
+        {
+          "id": "mistralsmall24b-batch",
+          "label": "Mistral-Small-24B · batch",
+          "model": "Mistral-Small-24B",
+          "withContext": false,
+          "color": "#78350f",
+          "description": "Batch: whole paper + all questions in one call per paper.",
+          "files": [
+            "small-models/results-mistralsmall24b-batch.json"
+          ]
+        },
+        {
+          "id": "mistralsmall24b-perq-chunks",
+          "label": "Mistral-Small-24B · per-Q chunks",
+          "model": "Mistral-Small-24B",
+          "withContext": true,
+          "color": "#d97706",
+          "description": "Per-question: one call per question with the semantic chunks retrieved for it.",
+          "files": [
+            "small-models/results-mistralsmall24b-perq-chunks.json"
+          ]
+        },
+        {
+          "id": "mistralsmall24b-perq-full",
+          "label": "Mistral-Small-24B · per-Q full",
+          "model": "Mistral-Small-24B",
+          "withContext": true,
+          "color": "#fcd34d",
+          "description": "Per-question: one call per question with the full paper text.",
+          "files": [
+            "small-models/results-mistralsmall24b-perq-full.json"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "evidence-test",
+      "label": "Evidence prompt test",
+      "meta": "5 papers · 3 models",
+      "description": "The revised prompt that requires page-level evidence for every suggestion, verified on 5 papers.",
+      "runs": [
+        {
+          "id": "astra",
+          "label": "GPT-6-Astra",
+          "model": "GPT-6-Astra",
+          "withContext": false,
+          "color": "#0891b2",
+          "description": "Batch mode with the revised prompt that requires evidence for every suggestion.",
+          "files": [
+            "evidence-test/results-astra.json"
+          ]
+        },
+        {
+          "id": "gemini38flash",
+          "label": "Gemini-3.8-Flash",
+          "model": "Gemini-3.8-Flash",
+          "withContext": false,
+          "color": "#16a34a",
+          "description": "Batch mode with the revised prompt that requires evidence for every suggestion.",
+          "files": [
+            "evidence-test/results-gemini38flash.json"
+          ]
+        },
+        {
+          "id": "glm52",
+          "label": "GLM-5.2",
+          "model": "GLM-5.2",
+          "withContext": false,
+          "color": "#d97706",
+          "description": "Batch mode with the revised prompt that requires evidence for every suggestion.",
+          "files": [
+            "evidence-test/results-glm52.json"
+          ]
+        }
+      ]
+    }
+  ]
 }

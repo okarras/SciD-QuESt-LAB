@@ -91,6 +91,77 @@
   font-family: var(--font-mono);
 }
 
+/* ── Experiment selector (in the dark hero) ───────────────────────────────── */
+.bm-exp {
+  margin: 0 0 1.75rem;
+}
+
+.bm-exp__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bm-exp__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1rem;
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--r-sm, 8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.bm-exp__btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.bm-exp__btn:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.bm-exp__btn.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: #0f172a;
+}
+
+.bm-exp__label {
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.bm-exp__meta {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+.bm-exp__desc {
+  margin: 0.75rem 0 0;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.75);
+  max-width: 760px;
+}
+
+@media (max-width: 640px) {
+  .bm-exp__list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+
+  .bm-exp__btn {
+    flex: 0 0 auto;
+  }
+}
+
 /* ── Sample banner ────────────────────────────────────────────────────────── */
 .bm-sample-banner {
   background: #fef3c7;

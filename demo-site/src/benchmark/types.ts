@@ -110,8 +110,20 @@ export interface RunConfig {
   files: string[];
   /** Mirrors the NO_SIBLING_QUESTIONS reuse logic of compare.py */
   inheritQuestionsFrom?: { run: string; questions: string[]; reason?: string };
+  /** Not selected when the page loads (e.g. incomplete runs) */
+  defaultOff?: boolean;
   /** Optional raw console log of the run (plain text) */
   logFile?: string;
+}
+
+/** A group of runs evaluated on the same papers (selectable on the page). */
+export interface ExperimentConfig {
+  id: string;
+  label: string;
+  /** short line under the label, e.g. "25 papers · 10 models" */
+  meta?: string;
+  description?: string;
+  runs: RunConfig[];
 }
 
 export interface BenchmarkManifest {
@@ -120,7 +132,9 @@ export interface BenchmarkManifest {
   sample?: boolean;
   template?: string;
   dataset?: { source?: string; sparqlEndpoint?: string; paperUrl?: string | null };
+  /** Default runs; used when no experiments are listed. */
   runs: RunConfig[];
+  experiments?: ExperimentConfig[];
   thresholds?: ThresholdPreset[];
   excludedQuestions?: string[];
   excludedPairs?: [string, string][];
@@ -183,6 +197,7 @@ export interface PaperInfo {
 
 export interface BenchmarkData {
   manifest: BenchmarkManifest;
+  experiment: ExperimentConfig;
   template: { sections: TemplateSection[]; questions: TemplateQuestion[]; name?: string; id?: string };
   runs: LoadedRun[];
   papers: Map<string, PaperInfo>;

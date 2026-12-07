@@ -216,6 +216,11 @@ function InteractionDetail({ record, run, questionCount }: { record: QRecord; ru
   const batch = isBatchRun(run);
   const interaction = { ...(call.raw.llmInteraction || {}), ...(record.raw.llmInteraction || {}) };
   if (!interaction.systemPrompt) interaction.systemPrompt = call.raw.llmInteraction?.systemPrompt;
+  if (!interaction.systemPrompt) {
+    // published files keep the (identical) system prompt only on the first call of each paper
+    const paper = run.papers.find((p) => p.paperId === record.paperId);
+    interaction.systemPrompt = paper?.questions?.find((q) => q.llmInteraction?.systemPrompt)?.llmInteraction?.systemPrompt;
+  }
   if (!interaction.totalTokens) {
     interaction.promptTokens = call.raw.llmInteraction?.promptTokens;
     interaction.responseTokens = call.raw.llmInteraction?.responseTokens;
@@ -224,9 +229,9 @@ function InteractionDetail({ record, run, questionCount }: { record: QRecord; ru
   const promptsPublished = Boolean(interaction.userPrompt || interaction.rawResponse);
   const [activeTab, setActiveTab] = useState<'user' | 'system' | 'raw' | 'parsed'>(promptsPublished ? 'user' : 'parsed');
   const meta = record.raw.metadata || {};
-  const notPublished = `Prompts and raw responses are not included in the published results, because ${
+  const notPublished = `Prompts and raw responses are not published: ${
     batch ? 'in batch mode the prompt contains the full extracted paper text' : 'prompts contain extracted paper text'
-  }${meta.promptLength ? ` (${meta.promptLength.toLocaleString()} characters for this call)` : ''}.`;
+  }${meta.promptLength ? ` (${meta.promptLength.toLocaleString()} characters for this call)` : ''}, and the papers are copyrighted by their publishers. Evidence quotes are likewise reduced to page numbers.`;
 
   return (
     <div className="bm-interaction-detail">

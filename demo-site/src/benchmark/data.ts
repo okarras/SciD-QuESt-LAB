@@ -2,6 +2,7 @@ import type {
   BenchmarkData,
   BenchmarkManifest,
   ExclusionReason,
+  ExperimentConfig,
   LoadedRun,
   PaperInfo,
   QRecord,
@@ -200,25 +201,49 @@ async function loadRun(config: RunConfig, index: number, manifest: BenchmarkMani
   return run;
 }
 
-let cache: Promise<BenchmarkData> | null = null;
+let manifestCache: Promise<BenchmarkManifest> | null = null;
+let templateCache: Promise<BenchmarkData['template']> | null = null;
+const dataCache = new Map<string, Promise<BenchmarkData>>();
 
-export function loadBenchmark(force = false): Promise<BenchmarkData> {
-  if (cache && !force) return cache;
-  cache = (async () => {
-    const manifest = await fetchJson<BenchmarkManifest>('manifest.json');
-    const [template, runs] = await Promise.all([
-      manifest.template
+export function loadManifest(): Promise<BenchmarkManifest> {
+  if (!manifestCache) {
+    manifestCache = fetchJson<BenchmarkManifest>('manifest.json');
+    manifestCache.catch(() => (manifestCache = null));
+  }
+  return manifestCache;
+}
+
+/** Experiments listed in the manifest, or a single one wrapping `runs`. */
+export function experimentsOf(manifest: BenchmarkManifest): ExperimentConfig[] {
+  return manifest.experiments?.length ? manifest.experiments : [{ id: 'default', label: 'Runs', runs: manifest.runs }];
+}
+
+/** Load one experiment (default: the first). Only its result files are fetched. */
+export function loadBenchmark(experimentId?: string): Promise<BenchmarkData> {
+  const key = experimentId ?? '';
+  const hit = dataCache.get(key);
+  if (hit) return hit;
+  const p = (async () => {
+    const base = await loadManifest();
+    const exps = experimentsOf(base);
+    const experiment = exps.find((e) => e.id === experimentId) ?? exps[0];
+    const manifest: BenchmarkManifest = { ...base, runs: experiment.runs };
+    if (!templateCache) {
+      templateCache = manifest.template
         ? fetchJson<RawTemplate>(manifest.template).then(flattenTemplate)
-        : Promise.resolve({ sections: [], questions: [] as TemplateQuestion[] }),
-      Promise.all(manifest.runs.map((r, i) => loadRun(r, i, manifest))),
+        : Promise.resolve({ sections: [], questions: [] as TemplateQuestion[] });
+      templateCache.catch(() => (templateCache = null));
+    }
+    const [template, runs] = await Promise.all([
+      templateCache,
+      Promise.all(experiment.runs.map((r, i) => loadRun(r, i, manifest))),
     ]);
     applyInheritance(runs);
-    return { manifest, template, runs, papers: collectPapers(runs) };
+    return { manifest, experiment, template, runs, papers: collectPapers(runs) };
   })();
-  cache.catch(() => {
-    cache = null;
-  });
-  return cache;
+  dataCache.set(key, p);
+  p.catch(() => dataCache.delete(key));
+  return p;
 }
 
 /** Add a results JSON picked by the visitor as an extra (local-only) run. */

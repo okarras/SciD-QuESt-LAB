@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
-import { addUploadedRun, isBatchRun, loadBenchmark } from './data';
+import { addUploadedRun, experimentsOf, isBatchRun, loadBenchmark, loadManifest } from './data';
 import { fmtNum } from './scoring';
 import { TABS, useBenchRoute } from './route';
 import { RunChip } from './ui';
-import type { BenchmarkData, ScoreSettings } from './types';
+import type { BenchmarkData, ExperimentConfig, ScoreSettings } from './types';
 import OverviewTab from './OverviewTab';
 import QuestionsTab from './QuestionsTab';
 import PapersTab from './PapersTab';
@@ -32,18 +32,42 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
     runIds: [],
   });
   const fileRef = useRef<HTMLInputElement>(null);
+  const [experiments, setExperiments] = useState<ExperimentConfig[]>([]);
+  const [expId, setExpId] = useState<string | undefined>(route.params.exp);
+
+  // follow ?exp= in the URL (shared links, back button)
+  useEffect(() => {
+    if (route.params.exp && route.params.exp !== expId) setExpId(route.params.exp);
+  }, [route.params.exp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     document.title = 'Benchmark — SciD-QuESt';
+    loadManifest().then((m) => setExperiments(experimentsOf(m))).catch(() => undefined);
+    return () => {
+      document.title = 'SciD-QuESt — From Scientific Documents to Knowledge via Questionnaire-based Extraction and Structuring';
+    };
+  }, []);
+
+  const chooseExperiment = (id: string) => {
+    if (id === (data?.experiment.id ?? expId)) return;
+    setExpId(id);
+    navigate(route.tab, { exp: id });
+  };
+
+  useEffect(() => {
     let alive = true;
-    loadBenchmark()
+    setData(null);
+    setError(null);
+    loadBenchmark(expId)
       .then((d) => {
         if (!alive) return;
         setData(d);
         const initial = d.manifest.thresholds?.find((t) => t.id === 'strict') ?? d.manifest.thresholds?.[0];
         setSettings((s) => ({
           ...s,
-          runIds: d.runs.map((r) => r.config.id),
+          runIds: (d.runs.some((r) => !r.config.defaultOff) ? d.runs.filter((r) => !r.config.defaultOff) : d.runs).map(
+            (r) => r.config.id,
+          ),
           bert: initial?.bert ?? s.bert,
           f1: initial?.f1 ?? s.f1,
         }));
@@ -52,16 +76,18 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
       .catch((e: unknown) => alive && setError(e instanceof Error ? e.message : String(e)));
     return () => {
       alive = false;
-      document.title = 'SciD-QuESt — From Scientific Documents to Knowledge via Questionnaire-based Extraction and Structuring';
     };
-  }, []);
+  }, [expId]);
+
+  const currentExp = data?.experiment ?? experiments.find((e) => e.id === expId) ?? experiments[0];
 
   const totals = useMemo(() => {
     if (!data) return null;
     let calls = 0;
     let tokens = 0;
     let failures = 0;
-    for (const run of data.runs) {
+    const selected = data.runs.filter((r) => settings.runIds.includes(r.config.id));
+    for (const run of selected) {
       const batch = isBatchRun(run);
       if (batch) calls += run.papers.length;
       for (const rec of run.records.values()) {
@@ -73,9 +99,9 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
       failures += run.papers.filter((p) => p.error).length;
     }
     const evaluated = new Set<string>();
-    for (const run of data.runs) for (const rec of run.records.values()) evaluated.add(rec.questionId);
+    for (const run of selected) for (const rec of run.records.values()) evaluated.add(rec.questionId);
     return { calls, tokens, failures, questions: evaluated.size };
-  }, [data]);
+  }, [data, settings.runIds]);
 
   const thresholds = data?.manifest.thresholds ?? [
     { id: 'lenient', label: 'Lenient', bert: 0.5, f1: 0.5 },
@@ -131,11 +157,31 @@ export default function BenchmarkPage({ onTryDemo }: Props) {
               {data?.manifest.description ??
                 'How well do LLMs answer structured questionnaires about research papers? Explore every question, answer, score and prompt.'}
             </p>
+            {experiments.length > 1 && (
+              <div className="bm-exp">
+                <div className="bm-exp__list" role="radiogroup" aria-label="Experiment">
+                  {experiments.map((e) => (
+                    <button
+                      key={e.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={currentExp?.id === e.id}
+                      className={`bm-exp__btn${currentExp?.id === e.id ? ' is-active' : ''}`}
+                      onClick={() => chooseExperiment(e.id)}
+                    >
+                      <span className="bm-exp__label">{e.label}</span>
+                      {e.meta && <span className="bm-exp__meta">{e.meta}</span>}
+                    </button>
+                  ))}
+                </div>
+                {currentExp?.description && <p className="bm-exp__desc">{currentExp.description}</p>}
+              </div>
+            )}
             {totals && data && (
               <dl className="bm-hero__stats">
                 <div><dt>Papers</dt><dd>{data.papers.size}</dd></div>
                 <div><dt>Questions</dt><dd>{totals.questions}</dd></div>
-                <div><dt>Model runs</dt><dd>{data.runs.length}</dd></div>
+                <div><dt>Model runs</dt><dd>{settings.runIds.length}</dd></div>
                 <div><dt>LLM calls</dt><dd>{fmtNum(totals.calls)}</dd></div>
                 <div><dt>Tokens</dt><dd>{fmtNum(totals.tokens)}</dd></div>
                 <div><dt>Failures</dt><dd>{totals.failures}</dd></div>
